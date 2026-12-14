@@ -6,14 +6,24 @@
 // memakai script ini (dl1-4.mynodes.dev, speed.cloudflare.com.proxy.mynodes.dev)
 // tetap berperilaku persis seperti versi asli (400 tanpa ?url=).
 //
+// Sumber situs sengaja TIDAK memakai mynodes.dev: apex mynodes.dev dipakai
+// OmniRoute (Cloudflare Tunnel), jadi mengambil dari sana akan menyajikan
+// dashboard OmniRoute, bukan situs ini.
+//
 // Rollback: deploy ulang /tmp/gp-backup/bypass-proxy-index.js
 
 const SITE_HOSTS = new Set([
   "proxy.mynodes.dev",
 ]);
 
-const SITE_ORIGIN = "https://mynodes.dev";
-const RAW_ORIGIN = "https://raw.githubusercontent.com/daus-bot/ghostproxies/main/public";
+// Dicoba berurutan; yang pertama menjawab 200 dipakai.
+//   fixType=true  -> Content-Type di-set sendiri (raw.githubusercontent menyajikan .html
+//                    sebagai text/plain, jadi header upstream tidak boleh dipercaya)
+//   fixType=false -> Content-Type upstream dipakai apa adanya (Pages sudah benar)
+const ORIGINS = [
+  { base: "https://raw.githubusercontent.com/daus-bot/ghostproxies/main/public", fixType: true },
+  { base: "https://proxy.zaqikelutan.me", fixType: false },
+];
 
 const FALLBACK_MSG = "BYPASS PROXY - Usage: ?url=https://example.com/file";
 
@@ -30,7 +40,6 @@ const MIME = {
 };
 
 function mimeFor(path) {
-  // raw.githubusercontent.com serves .html as text/plain -> never trust its header
   const ext = (path.split(".").pop() || "").toLowerCase();
   return MIME[ext] || "application/octet-stream";
 }
@@ -49,36 +58,23 @@ async function serveSite(request) {
   let path = url.pathname;
   if (path === "/" || path === "") path = "/index.html";
 
-  // 1) Primary: the live Pages origin — correct Content-Type, already certified.
-  try {
-    const r = await fetch(SITE_ORIGIN + path, {
-      headers: { "User-Agent": "bypass-proxy/site" },
-      redirect: "follow",
-      cf: { cacheTtl: 300, cacheEverything: true },
-    });
-    if (r.status === 200) {
-      const h = cleanHeaders(r);
-      h.set("Access-Control-Allow-Origin", "*");
-      h.set("X-Served-By", "ghostproxies-site");
-      return new Response(r.body, { status: 200, headers: h });
-    }
-  } catch (e) {}
-
-  // 2) Fallback: raw file straight from the repo, Content-Type set by hand.
-  try {
-    const r = await fetch(RAW_ORIGIN + path, {
-      headers: { "User-Agent": "bypass-proxy/site" },
-      redirect: "follow",
-      cf: { cacheTtl: 300, cacheEverything: true },
-    });
-    if (r.status === 200) {
-      const h = cleanHeaders(r);
-      h.set("Content-Type", mimeFor(path));
-      h.set("Access-Control-Allow-Origin", "*");
-      h.set("X-Served-By", "ghostproxies-site-raw");
-      return new Response(r.body, { status: 200, headers: h });
-    }
-  } catch (e) {}
+  for (let i = 0; i < ORIGINS.length; i++) {
+    const o = ORIGINS[i];
+    try {
+      const r = await fetch(o.base + path, {
+        headers: { "User-Agent": "bypass-proxy/site" },
+        redirect: "follow",
+        cf: { cacheTtl: 300, cacheEverything: true },
+      });
+      if (r.status === 200) {
+        const h = cleanHeaders(r);
+        if (o.fixType) h.set("Content-Type", mimeFor(path));
+        h.set("Access-Control-Allow-Origin", "*");
+        h.set("X-Served-By", "ghostproxies-site-" + i);
+        return new Response(r.body, { status: 200, headers: h });
+      }
+    } catch (e) {}
+  }
 
   return null;
 }
