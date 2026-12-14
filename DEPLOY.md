@@ -67,3 +67,20 @@ Reads `CF_API_TOKEN` / `CF_ACCOUNT_ID` from `~/.cf.env`, uploads
 
 Remove the custom domain from the GitHub Pages settings and the site is
 reachable at `https://daus-bot.github.io/ghostproxies/`.
+
+## Result (final)
+
+```
+https://gp.zaqikelutan.me/         200  25406B  text/html      <- GitHub Pages + cert approved
+https://gp.zaqikelutan.me/data.json 200   9689B  application/json (197 countries)
+http://gp.zaqikelutan.me/           301  -> https://...        <- Enforce HTTPS ON
+https://ghostproxies-pages.izatullaili42.workers.dev/  200     <- Cloudflare Worker edge mirror
+https://proxy.mynodes.dev/         400  "BYPASS PROXY - Usage: ?url=..."  <- untouched
+```
+
+DNS for `gp.zaqikelutan.me`: `CNAME daus-bot.github.io`, **DNS-only** (proxied=False)
+so GitHub can issue its Let's Encrypt certificate. Record id
+`e9d7cb25e520e6c7b3fb5a86af0b9289` in zone `zaqikelutan.me`.
+
+GitHub Pages `cname` is now `gp.zaqikelutan.me` (was `proxy.mynodes.dev`),
+`https_enforced: true`.
