@@ -1,0 +1,18 @@
+# secrets & lokal
+.env
+.env.*
+*.key
+keys.json
+config.json
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# editor / os
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

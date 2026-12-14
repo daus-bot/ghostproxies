@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ghost Proxies — Proxy Builder</title>
+<meta name="description" content="Generator proxy Ghost Proxies multi-key, jalan 100% di browser.">
+<style>
+:root{
+  --bg:#0b0e14; --panel:#12161f; --panel2:#171c28; --line:#232a3a;
+  --txt:#e6e9ef; --dim:#8b93a7; --acc:#6d8cff; --acc2:#39d98a;
+  --warn:#ffb020; --err:#ff5f56; --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--txt); font:14px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  min-height:100vh; padding:20px 16px 60px;
+  background-image:radial-gradient(900px 500px at 15% -10%,#1b2540 0%,transparent 60%),
+                   radial-gradient(700px 400px at 90% 0%,#1a2e2a 0%,transparent 55%);
+}
+.wrap{max-width:1120px;margin:0 auto}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+h1{font-size:20px;font-weight:650;letter-spacing:-.2px}
+.badge{font:600 10px/1 var(--mono);letter-spacing:.9px;text-transform:uppercase;
+  background:linear-gradient(135deg,var(--acc),#9b6dff);color:#fff;padding:5px 9px;border-radius:5px}
+.sub{color:var(--dim);font-size:12.5px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:16px;margin-bottom:16px}
+.card h2{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--dim);
+  font-weight:600;margin-bottom:13px;display:flex;align-items:center;gap:8px}
+.card h2 .n{background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+  width:19px;height:19px;border-radius:5px;display:grid;place-items:center;font:600 10px var(--mono)}
+label{display:block;font-size:11.5px;color:var(--dim);margin-bottom:5px;font-weight:500}
+.row{display:grid;gap:10px;margin-bottom:12px}
+.r2{grid-template-columns:1fr 1fr}
+.r3{grid-template-columns:1fr 1fr 1fr}
+@media(max-width:560px){.r2,.r3{grid-template-columns:1fr}}
+input,select,textarea,button{font-family:inherit;font-size:13.5px}
+input[type=text],input[type=password],input[type=number],select,textarea{
+  width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+  padding:9px 11px;border-radius:7px;outline:none;transition:border-color .14s,box-shadow .14s}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(109,140,255,.13)}
+input::placeholder{color:#5a6274}
+select{cursor:pointer;appearance:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='11' height='7'><path d='M0 0l5.5 6L11 0z' fill='%238b93a7'/></svg>");
+  background-repeat:no-repeat;background-position:right 11px center;padding-right:30px}
+textarea{resize:vertical;font-family:var(--mono);font-size:12.5px;line-height:1.65;min-height:150px}
+button{background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+  padding:9px 14px;border-radius:7px;cursor:pointer;font-weight:550;transition:.14s;white-space:nowrap}
+button:hover{border-color:#39425a;background:#1e2534}
+button:active{transform:translateY(1px)}
+button.primary{background:linear-gradient(135deg,var(--acc),#8a6dff);border-color:transparent;color:#fff}
+button.primary:hover{filter:brightness(1.1)}
+button.ghost{background:transparent}
+button.sm{padding:6px 10px;font-size:12px}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.hint{font-size:11.5px;color:var(--dim);margin-top:6px;line-height:1.5}
+.pill{display:inline-block;font:500 10.5px var(--mono);background:var(--panel2);border:1px solid var(--line);
+  color:var(--dim);padding:2px 7px;border-radius:4px;margin:2px 4px 2px 0;cursor:pointer;transition:.12s}
+.pill:hover{border-color:var(--acc);color:var(--acc)}
+.chk{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--txt);cursor:pointer;user-select:none}
+.chk input{width:auto;accent-color:var(--acc)}
+.msg{padding:9px 12px;border-radius:7px;font-size:12.5px;margin-bottom:12px;display:none}
+.msg.show{display:block}
+.msg.ok{background:rgba(57,217,138,.1);border:1px solid rgba(57,217,138,.3);color:#7ce8b0}
+.msg.no{background:rgba(255,95,86,.1);border:1px solid rgba(255,95,86,.3);color:#ff9a94}
+.msg.info{background:rgba(109,140,255,.1);border:1px solid rgba(109,140,255,.3);color:#a5b8ff}
+.klist{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:190px;overflow-y:auto}
+.kitem{display:flex;align-items:center;gap:9px;background:var(--panel2);border:1px solid var(--line);
+  border-radius:7px;padding:7px 10px;font-size:12px}
+.kitem .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kitem .msk{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--acc2);flex-shrink:0}
+.out{position:relative}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin-top:9px}
+.stats b{color:var(--txt);font-family:var(--mono)}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.legend span{font:500 10.5px var(--mono);color:var(--dim);background:var(--panel2);
+  border:1px solid var(--line);padding:3px 8px;border-radius:5px}
+footer{color:var(--dim);font-size:11.5px;text-align:center;margin-top:26px;line-height:1.7}
+a{color:var(--acc);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:var(--mono);font-size:11.5px;background:var(--panel2);border:1px solid var(--line);
+  padding:1px 5px;border-radius:4px;color:#b9c4de}
+.sep{height:1px;background:var(--line);margin:13px 0}
+.sec-note{font-size:11.5px;color:var(--warn);display:flex;gap:6px;align-items:flex-start;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Ghost Proxies — Proxy Builder</h1>
+  <span class="badge">Static · No Server</span>
+</header>
+<p class="sub">
+  Gabungin beberapa API key jadi satu. Semua diproses <strong>di browser lu</strong> — key nggak pernah dikirim ke mana pun.
+</p>
+
+<div class="grid">
+
+  <!-- ============ KOLOM KIRI ============ -->
+  <div>
+
+    <div class="card">
+      <h2><span class="n">1</span> API Key <span style="color:var(--dim);font-weight:400;text-transform:none;letter-spacing:0">(bisa banyak)</span></h2>
+      <div class="msg info show" style="font-size:11.5px">
+        Key disimpan di <code>localStorage</code> browser lu. Aman — nggak ada server.
+      </div>
+      <div class="row r2">
+        <div>
+          <label>API Key</label>
+          <input type="password" id="keyIn" placeholder="gp_... atau gp_sub_..." autocomplete="off">
+        </div>
+        <div>
+          <label>Label</label>
+          <input type="text" id="labelIn" placeholder="akun-1" autocomplete="off">
+        </div>
+      </div>
+      <div class="btns">
+        <button class="primary sm" id="addKey">+ Tambah Key</button>
+        <button class="ghost sm" id="toggleKey">👁 Lihat</button>
+      </div>
+      <div class="klist" id="klist"></div>
+      <div class="hint" id="kempty">Belum ada key. Tambahin minimal satu buat mulai.</div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">2</span> Target Routing</h2>
+
+      <div class="row r2">
+        <div>
+          <label>Pool</label>
+          <select id="pool">
+            <option value="res">res — Rotating Residential</option>
+            <option value="stc">stc — Static Carrier ISP</option>
+            <option value="mob">mob — 4G/5G Mobile</option>
+            <option value="dc">dc — Datacenter</option>
+          </select>
+        </div>
+        <div>
+          <label>Negara</label>
+          <select id="country"></select>
+        </div>
+      </div>
+
+      <div class="row r2" id="geoRow">
+        <div>
+          <label>State <span style="opacity:.6">(opsional)</span></label>
+          <input type="text" id="state" placeholder="california / newyork" autocomplete="off">
+        </div>
+        <div>
+          <label>City <span style="opacity:.6">(opsional)</span></label>
+          <input type="text" id="city" placeholder="los angeles / new york" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>ASN <span style="opacity:.6">(opsional — overrides geo)</span></label>
+          <input type="text" id="asn" placeholder="7922 atau AS7922" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="hint" id="routePreview"></div>
+
+      <div class="sep"></div>
+
+      <label>Contoh cepat</label>
+      <div class="legend" id="presets"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">3</span> Sesi &amp; Output</h2>
+
+      <div class="row r2">
+        <div>
+          <label>Tipe Sesi</label>
+          <select id="sess">
+            <option value="rot">Rotating — IP baru tiap request</option>
+            <option value="sticky">Sticky — nempel 1 IP</option>
+            <option value="long">Sticky + TTL</option>
+          </select>
+        </div>
+        <div id="ttlWrap" style="display:none">
+          <label>TTL (detik, 60–86400)</label>
+          <input type="number" id="ttl" value="3600" min="60" max="86400" step="60">
+        </div>
+      </div>
+
+      <div class="row r3">
+        <div>
+          <label>Jumlah</label>
+          <input type="number" id="count" value="10" min="1" max="200">
+        </div>
+        <div>
+          <label>Protokol</label>
+          <select id="proto">
+            <option value="http">HTTP / HTTPS</option>
+            <option value="socks5">SOCKS5</option>
+          </select>
+        </div>
+        <div>
+          <label>Format</label>
+          <select id="fmt">
+            <option value="uri">URL</option>
+            <option value="colon">host:port:user:pass</option>
+            <option value="at">user:pass@host:port</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Pakai Key</label>
+          <select id="which"><option value="all">— Semua (round-robin) —</option></select>
+        </div>
+      </div>
+
+      <button class="primary" id="gen" style="width:100%">⚡ Generate Proxy</button>
+    </div>
+
+  </div>
+
+  <!-- ============ KOLOM KANAN ============ -->
+  <div>
+
+    <div class="card">
+      <h2>Hasil</h2>
+      <div class="msg" id="msg"></div>
+      <textarea id="out" readonly placeholder="Hasil proxy muncul di sini..."></textarea>
+      <div class="stats" id="stats"></div>
+      <div class="btns" style="margin-top:12px">
+        <button class="sm" id="copy">📋 Copy</button>
+        <button class="sm" id="dlTxt">⬇ .txt</button>
+        <button class="sm" id="dlCsv">⬇ .csv</button>
+        <button class="sm" id="dlJson">⬇ .json</button>
+        <button class="ghost sm" id="clear">Bersihkan</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Cheat Sheet Grammar</h2>
+      <div class="hint" style="font-size:12px;line-height:1.9">
+        <div><code>res-us</code> — pool + negara</div>
+        <div><code>res_sc-us_california</code> — + state</div>
+        <div><code>res_sc-us_california_los_angeles</code> — + city</div>
+        <div><code>res-us-asn-7922</code> — + ASN</div>
+        <div><code>res-any</code> — semua negara</div>
+        <div><code>res-us-sid-123</code> — sticky</div>
+        <div><code>res-us-Lsid-123-TTL-3600</code> — sticky + TTL</div>
+      </div>
+      <div class="sep"></div>
+      <div class="sec-note">
+        <span>⚠️</span>
+        <span><strong>Syntax jebakan:</strong> state <em>tanpa</em> underscore (<code>newyork</code>) tapi city <em>pakai</em> underscore (<code>new_york</code>). Yang salah: <code>res-us-new-york-new-york</code>.</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Gateway</h2>
+      <div class="hint" style="font-size:12.5px;line-height:1.95">
+        <div><b>Host:</b> <code>gate.ghostproxies.net</code></div>
+        <div><b>HTTP/HTTPS:</b> port <code>8080</code></div>
+        <div><b>SOCKS5:</b> port <code>1080</code> — pakai <code>socks5h://</code> biar DNS di remote</div>
+      </div>
+      <div class="sep"></div>
+      <div class="hint">
+        <b>Username</b> = routing config · <b>Password</b> = API key lu.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Catatan</h2>
+      <p class="hint" style="font-size:12px;line-height:1.75">
+        Versi statis ini jalan tanpa server, jadi nggak ada:
+        cek proxy hidup, cek kuota GB, dan rotasi key.
+        Itu semua butuh backend — pakai hub versi lokal buat fitur itu.
+      </p>
+      <div class="btns" style="margin-top:11px">
+        <a href="https://docs.ghostproxies.net" target="_blank" rel="noopener"><button class="ghost sm">📖 Docs resmi</button></a>
+        <a href="https://ghost.zaqikelutan.me" target="_blank" rel="noopener"><button class="ghost sm">🔌 Hub lengkap</button></a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  Ghost Proxies Proxy Builder · static build · <span id="buildStamp"></span><br>
+  Semua logika jalan di browser. Tidak ada key yang dikirim ke server mana pun.
+</footer>
+</div>
+
+<script>
+/* ============================= STATE ============================= */
+const HOST='gate.ghostproxies.net', P_HTTP=8080, P_SOCKS=1080;
+const LS_KEYS='gp_hub_keys_v1';
+let KEYS=[];
+
+const $=id=>document.getElementById(id);
+
+/* ============================= UTIL ============================= */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function msg(text,kind='info'){
+  const el=$('msg');
+  el.className='msg show '+kind;
+  el.textContent=text;
+  if(kind!=='no') setTimeout(()=>{ el.className='msg'; },4200);
+}
+
+/* normalisasi: state TANPA underscore, city PAKAI underscore */
+const normState=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const normCity =s=>String(s||'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+const normASN  =s=>String(s||'').replace(/[^0-9]/g,'');
+
+/* ====================== BANGUN USERNAME ROUTING ====================== */
+function buildUsername(o){
+  const {pool,country,state,city,asn,sess,ttl,sid}=o;
+  const st=normState(state), ct=normCity(city), as=normASN(asn);
+  let u=pool;
+
+  if(country==='any'){
+    if(st||ct) throw new Error("state/city nggak bisa digabung dengan country 'any'");
+    if(as)     throw new Error("ASN nggak bisa digabung dengan 'any'");
+    u+='-any';
+  }else{
+    if(as){
+      u+=`-${country}-asn-${as}`;
+    }else if(st){
+      u+=`_sc-${country}_${st}`;
+      if(ct) u+=`_${ct}`;
+    }else if(ct){
+      throw new Error("isi state dulu sebelum city (grammar butuh state)");
+    }else{
+      u+=`-${country}`;
+    }
+  }
+
+  const s=sid||randSid();
+  if(sess==='sticky')      u+=`-sid-${s}`;
+  else if(sess==='long'){
+    const t=Math.min(86400,Math.max(60,parseInt(ttl)||3600));
+    u+=`-Lsid-${s}-TTL-${t}`;
+  }
+  return u;
+}
+
+function randSid(){ return String(Math.floor(100000+Math.random()*899999)); }
+
+/* ============================ FORMAT ============================ */
+function fmtLine(user,pass,proto,fmt){
+  const port = proto==='socks5'?P_SOCKS:P_HTTP;
+  const scheme = proto==='socks5'?'socks5h':'http';
+  if(fmt==='colon') return `${HOST}:${port}:${user}:${pass}`;
+  if(fmt==='at')    return `${user}:${pass}@${HOST}:${port}`;
+  return `${scheme}://${user}:${pass}@${HOST}:${port}`;
+}
+
+/* ============================ KEYS ============================ */
+function loadKeys(){
+  try{ KEYS=JSON.parse(localStorage.getItem(LS_KEYS)||'[]'); }catch{ KEYS=[]; }
+  if(!Array.isArray(KEYS)) KEYS=[];
+  renderKeys(); renderWhich();
+}
+function saveKeys(){
+  localStorage.setItem(LS_KEYS,JSON.stringify(KEYS));
+  renderKeys(); renderWhich();
+}
+function maskKey(k){
+  if(!k) return '';
+  if(k.length<=12) return k;
+  return k.slice(0,7)+'…'+k.slice(-4);
+}
+function renderKeys(){
+  const box=$('klist'), empty=$('kempty');
+  box.innerHTML='';
+  if(!KEYS.length){ empty.style.display='block'; return; }
+  empty.style.display='none';
+  KEYS.forEach((k,i)=>{
+    const d=document.createElement('div');
+    d.className='kitem';
+    d.innerHTML=`<span class="dot"></span>
+      <span class="nm">${esc(k.label||('key-'+(i+1)))} <span class="msk">${esc(maskKey(k.key))}</span></span>`;
+    const b=document.createElement('button');
+    b.className='ghost sm'; b.textContent='✕'; b.title='Hapus';
+    b.onclick=()=>{ KEYS.splice(i,1); saveKeys(); };
+    d.appendChild(b);
+    box.appendChild(d);
+  });
+}
+function renderWhich(){
+  const s=$('which'); const cur=s.value;
+  s.innerHTML='<option value="all">— Semua (round-robin) —</option>';
+  KEYS.forEach((k,i)=>{
+    const o=document.createElement('option');
+    o.value=String(i);
+    o.textContent=(k.label||('key-'+(i+1)))+'  '+maskKey(k.key);
+    s.appendChild(o);
+  });
+  if([...s.options].some(o=>o.value===cur)) s.value=cur;
+}
+
+$('addKey').onclick=()=>{
+  const k=$('keyIn').value.trim();
+  if(!k) return msg('Key masih kosong','no');
+  if(!/^gp_(sub_)?/.test(k)) return msg("Format key nggak dikenali — harus mulai gp_ atau gp_sub_",'no');
+  if(KEYS.some(x=>x.key===k)) return msg('Key ini udah ada di daftar','no');
+  const n=KEYS.length+1;
+  KEYS.push({key:k,label:$('labelIn').value.trim()||('akun-'+n)});
+  saveKeys();
+  $('keyIn').value=''; $('labelIn').value='';
+  msg('Key ditambahkan ✓','ok');
+};
+$('keyIn').addEventListener('keydown',e=>{ if(e.key==='Enter') $('addKey').click(); });
+
+let showKey=false;
+$('toggleKey').onclick=()=>{
+  showKey=!showKey;
+  $('keyIn').type=showKey?'text':'password';
+  $('toggleKey').textContent=showKey?'🙈 Sembunyi':'👁 Lihat';
+};
+
+/* ========================= NEGARA (dari data.json) ========================= */
+async function loadCountries(){
+  const s=$('country');
+  // [code, nama]
+  let list=[['ANY','Random Location'],['US','United States'],['GB','United Kingdom'],
+            ['ID','Indonesia'],['DE','Germany'],['NL','Netherlands'],['FR','France'],
+            ['SG','Singapore'],['JP','Japan'],['IN','India'],['BR','Brazil'],
+            ['CA','Canada'],['AU','Australia'],['ES','Spain'],['IT','Italy'],
+            ['PL','Poland'],['TR','Turkey'],['VN','Vietnam'],['TH','Thailand']];
+  let note='';
+  try{
+    const r=await fetch('data.json',{cache:'no-store'});
+    if(r.ok){
+      const d=await r.json();
+      if(Array.isArray(d.countries)&&d.countries.length){
+        list=d.countries.map(c=>{
+          if(typeof c==='string') return [c.toUpperCase(),null];
+          const code=String(c.code||c.isoCode||c.country||'').toUpperCase();
+          const name=c.name||c.countryName||null;
+          return [code,name];
+        }).filter(x=>x[0]);
+        note=d.generated_at?('katalog '+d.generated_at.slice(0,10)):'';
+      }
+    }
+  }catch(e){ note='(pakai daftar bawaan)'; }
+
+  // dedup + urut: ANY dulu, sisanya alfabetis
+  const map=new Map();
+  list.forEach(([c,n])=>{ if(c&&!map.has(c)) map.set(c,n); });
+  const arr=[...map.entries()].sort((a,b)=>{
+    if(a[0]==='ANY') return -1;
+    if(b[0]==='ANY') return 1;
+    return a[0].localeCompare(b[0]);
+  });
+
+  s.innerHTML='';
+  arr.forEach(([code,name])=>{
+    const o=document.createElement('option');
+    o.value=code.toLowerCase();
+    o.textContent=name?(code+' — '+name):code;
+    s.appendChild(o);
+  });
+
+  const want=['id','us'].find(x=>[...s.options].some(o=>o.value===x));
+  if(want) s.value=want;
+  if(note) $('routePreview').dataset.note=note;
+}
+
+/* ============================ PREVIEW ============================ */
+function preview(){
+  const o=readForm();
+  try{
+    const u=buildUsername({...o,sid:o.sess==='rot'?'':'123456'});
+    const el=$('routePreview');
+    let extra='';
+    try{ extra=' · contoh: <code>'+esc(buildUsername({...o}))+'</code>'; }catch(e){}
+    el.innerHTML=K((o.sess==='rot'?'rotating':o.sess))+' · <code>'+esc(u)+'</code>'+extra;
+  }catch(e){
+    $('routePreview').innerHTML='<span style="color:var(--warn)">⚠ '+esc(e.message)+'</span>';
+  }
+}
+const K=s=>({rot:'rotating',sticky:'sticky',long:'sticky+TTL'}[s]||s);
+
+function readForm(){
+  return {
+    pool:$('pool').value,
+    country:$('country').value||'us',
+    state:$('state').value,
+    city:$('city').value,
+    asn:$('asn').value,
+    sess:$('sess').value,
+    ttl:$('ttl').value,
+    count:Math.min(200,Math.max(1,parseInt($('count').value)||10)),
+    proto:$('proto').value,
+    fmt:$('fmt').value,
+    which:$('which').value
+  };
+}
+
+['pool','country','state','city','asn','sess','ttl','count','proto','fmt'].forEach(id=>{
+  const el=$(id);
+  el.addEventListener('input',preview);
+  el.addEventListener('change',preview);
+});
+$('sess').addEventListener('change',()=>{
+  $('ttlWrap').style.display=$('sess').value==='long'?'block':'none';
+});
+$('country').addEventListener('change',()=>{
+  const any=$('country').value==='any';
+  $('geoRow').style.opacity=any?'.4':'1';
+  [...$('geoRow').querySelectorAll('input')].forEach(i=>i.disabled=any);
+  if(any){ $('state').value=''; $('city').value=''; }
+  preview();
+});
+
+/* ============================ PRESET ============================ */
+const PRESETS=[
+  {t:'res-us',        v:{pool:'res',country:'us'}},
+  {t:'res-id',        v:{pool:'res',country:'id'}},
+  {t:'res-any',       v:{pool:'res',country:'any'}},
+  {t:'res-us-california',v:{pool:'res',country:'us',state:'california'}},
+  {t:'res-us-la',     v:{pool:'res',country:'us',state:'california',city:'los angeles'}},
+  {t:'res-us-comcast',v:{pool:'res',country:'us',asn:'7922'}},
+  {t:'mob-gb',        v:{pool:'mob',country:'gb'}},
+  {t:'stc-de',        v:{pool:'stc',country:'de'}},
+  {t:'dc-nl',         v:{pool:'dc',country:'nl'}},
+];
+function renderPresets(){
+  const box=$('presets'); box.innerHTML='';
+  PRESETS.forEach(p=>{
+    const b=document.createElement('span');
+    b.className='pill'; b.textContent=p.t;
+    b.onclick=()=>{
+      $('pool').value=p.v.pool;
+      if(p.v.country){ $('country').value=p.v.country; }
+      $('state').value=p.v.state||'';
+      $('city').value=p.v.city||'';
+      $('asn').value=p.v.asn||'';
+      $('country').dispatchEvent(new Event('change'));
+      preview();
+    };
+    box.appendChild(b);
+  });
+}
+
+/* ============================ GENERATE ============================ */
+let LAST=[];
+$('gen').onclick=()=>{
+  if(!KEYS.length) return msg('Tambahin API key dulu di panel 1','no');
+  const o=readForm();
+  let base;
+  try{ base=buildUsername(o); }
+  catch(e){ return msg(e.message,'no'); }
+
+  let use=[];
+  if(o.which==='all'){ use=KEYS.map((k,i)=>({k,...k,idx:i})); }
+  else{
+    const i=parseInt(o.which);
+    if(!KEYS[i]) return msg('Key yang dipilih nggak ada','no');
+    use=[{...KEYS[i],idx:i}];
+  }
+
+  const lines=[], rows=[];
+  for(let n=0;n<o.count;n++){
+    const kk=use[n%use.length];
+    // sticky: satu sid per baris biar tiap entri beda IP
+    let uname;
+    try{ uname=buildUsername({...o}); }catch(e){ return msg(e.message,'no'); }
+    const line=fmtLine(uname,kk.key,o.proto,o.fmt);
+    lines.push(line);
+    rows.push({index:n+1,username:uname,password:kk.key,host:HOST,
+               port:o.proto==='socks5'?P_SOCKS:P_HTTP,protocol:o.proto,
+               key_label:kk.label,url:line});
+  }
+
+  LAST=rows;
+  $('out').value=lines.join('\n');
+  $('stats').innerHTML=
+    `<span>Total <b>${lines.length}</b></span>`+
+    `<span>Key dipakai <b>${use.length}</b></span>`+
+    `<span>Pool <b>${o.pool}</b></span>`+
+    `<span>Negara <b>${o.country}</b></span>`+
+    `<span>Proto <b>${o.proto}</b></span>`+
+    `<span>Sesi <b>${K(o.sess)}</b></span>`;
+  msg('Berhasil generate '+lines.length+' proxy ✓','ok');
+};
+
+/* ============================ EXPORT ============================ */
+$('copy').onclick=async()=>{
+  const v=$('out').value;
+  if(!v) return msg('Belum ada hasil','no');
+  try{ await navigator.clipboard.writeText(v); msg('Tersalin ke clipboard ✓','ok'); }
+  catch{ $('out').select(); document.execCommand('copy'); msg('Tersalin ✓','ok'); }
+};
+function dl(name,text,mime){
+  const b=new Blob([text],{type:mime});
+  const u=URL.createObjectURL(b);
+  const a=document.createElement('a');
+  a.href=u; a.download=name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(u),1500);
+}
+const stamp=()=>new Date().toISOString().replace(/[:.]/g,'-').slice(0,19);
+$('dlTxt').onclick=()=>{
+  if(!LAST.length) return msg('Belum ada hasil','no');
+  dl(`proxies_${stamp()}.txt`,LAST.map(r=>r.url).join('\n'),'text/plain');
+};
+$('dlCsv').onclick=()=>{
+  if(!LAST.length) return msg('Belum ada hasil','no');
+  const head=['index','protocol','host','port','username','password','key_label','url'];
+  const csv=[head.join(',')].concat(
+    LAST.map(r=>head.map(h=>`"${String(r[h]??'').replace(/"/g,'""')}"`).join(','))
+  ).join('\n');
+  dl(`proxies_${stamp()}.csv`,csv,'text/csv');
+};
+$('dlJson').onclick=()=>{
+  if(!LAST.length) return msg('Belum ada hasil','no');
+  dl(`proxies_${stamp()}.json`,JSON.stringify(LAST,null,2),'application/json');
+};
+$('clear').onclick=()=>{ $('out').value=''; $('stats').innerHTML=''; LAST=[]; $('msg').className='msg'; };
+
+/* ============================ INIT ============================ */
+$('buildStamp').textContent='built '+new Date().toISOString().slice(0,10);
+loadKeys();
+loadCountries().then(()=>{ renderPresets(); preview(); });
+</script>
+</body>
+</html>
